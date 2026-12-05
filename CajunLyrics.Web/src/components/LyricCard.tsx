@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { translateToEnglish } from '../api/translationApi';
 import type { LyricResult } from '../types/lyrics';
@@ -19,6 +19,7 @@ interface SelectionBounds {
 
 export function LyricCard({ result }: LyricCardProps) {
   const lines = result.lyric?.split('\n') ?? [];
+  const copyFormatsId = useId();
   const lyricsRef = useRef<HTMLDivElement>(null);
   const popoverRef = useRef<HTMLElement>(null);
   const [selectedText, setSelectedText] = useState('');
@@ -28,6 +29,8 @@ export function LyricCard({ result }: LyricCardProps) {
   const [errorMessage, setErrorMessage] = useState('');
   const [isTranslating, setIsTranslating] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const [isCopyMenuOpen, setIsCopyMenuOpen] = useState(false);
+  const [copyFeedback, setCopyFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   useEffect(() => {
     function handleSelectionChange() {
@@ -100,6 +103,27 @@ export function LyricCard({ result }: LyricCardProps) {
     setErrorMessage('');
   }
 
+  async function copyLyrics(format: 'plain text' | 'Markdown') {
+    setCopyFeedback(null);
+    setIsCopyMenuOpen(false);
+
+    const lyric = result.lyric ?? '';
+    const metadata = [
+      result.title?.trim() ? `# ${result.title}` : '',
+      result.artist?.trim() ? `**Artist:** ${result.artist}` : '',
+    ].filter(Boolean);
+    const text = format === 'Markdown' && metadata.length > 0
+      ? `${metadata.join('\n\n')}\n\n${lyric}`
+      : lyric;
+
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyFeedback({ type: 'success', message: `Lyrics copied as ${format}.` });
+    } catch {
+      setCopyFeedback({ type: 'error', message: 'Unable to copy lyrics. Please try again.' });
+    }
+  }
+
   return (
     <article className="lyric-card" aria-label={`Lyrics for ${result.title}`}>
       <header className="lyric-card__header">
@@ -157,17 +181,48 @@ export function LyricCard({ result }: LyricCardProps) {
           )}
         </div>
 
-        {result.lyricsUrl && (
-          <a
-            href={result.lyricsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="lyric-card__source-link"
-            aria-label="View on CajunLyrics.com"
-          >
-            View on CajunLyrics.com
-          </a>
-        )}
+        <div className="lyric-card__actions">
+          {result.lyricsUrl && (
+            <a
+              href={result.lyricsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="lyric-card__source-link"
+              aria-label="View on CajunLyrics.com"
+            >
+              View on CajunLyrics.com
+            </a>
+          )}
+          <div className="lyric-card__copy">
+            <button
+              type="button"
+              className="lyric-card__copy-button"
+              aria-expanded={isCopyMenuOpen}
+              aria-controls={copyFormatsId}
+              onClick={() => setIsCopyMenuOpen((open) => !open)}
+            >
+              Copy lyrics
+            </button>
+            {isCopyMenuOpen && (
+              <div id={copyFormatsId} className="lyric-card__copy-formats" aria-label="Copy format">
+                <button type="button" onClick={() => void copyLyrics('plain text')}>
+                  Copy as plain text
+                </button>
+                <button type="button" onClick={() => void copyLyrics('Markdown')}>
+                  Copy as Markdown
+                </button>
+              </div>
+            )}
+            {copyFeedback && (
+              <p
+                className={`lyric-card__copy-feedback lyric-card__copy-feedback--${copyFeedback.type}`}
+                role={copyFeedback.type === 'success' ? 'status' : 'alert'}
+              >
+                {copyFeedback.message}
+              </p>
+            )}
+          </div>
+        </div>
       </header>
 
       <div className="lyric-card__divider" aria-hidden="true" />

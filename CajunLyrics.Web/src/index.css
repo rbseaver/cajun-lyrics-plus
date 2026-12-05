@@ -469,6 +469,93 @@ body::before {
   border-color: var(--color-border-focus);
 }
 
+.lyric-card__actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.lyric-card__copy {
+  position: relative;
+}
+
+.lyric-card__copy-button {
+  padding: 0.35rem 0.75rem;
+  color: var(--color-text-muted);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  line-height: inherit;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition: color var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.lyric-card__copy-button:hover,
+.lyric-card__copy-button[aria-expanded='true'] {
+  color: var(--color-gold-hover);
+  background: var(--color-gold-dim);
+  border-color: var(--color-border-focus);
+}
+
+.lyric-card__copy-button:focus-visible,
+.lyric-card__copy-formats button:focus-visible {
+  outline: 2px solid var(--color-accent-bright);
+  outline-offset: 2px;
+}
+
+.lyric-card__copy-formats {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  display: grid;
+  min-width: max-content;
+  gap: 0.2rem;
+  padding: 0.35rem;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-focus);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+}
+
+.lyric-card__copy-formats button {
+  padding: 0.4rem 0.55rem;
+  color: var(--color-text-secondary);
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  font-size: 0.82rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.lyric-card__copy-formats button:hover {
+  color: var(--color-text-primary);
+  background: var(--color-bg-elevated);
+}
+
+.lyric-card__copy-feedback {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  width: max-content;
+  max-width: min(18rem, 70vw);
+  font-size: 0.75rem;
+  text-align: right;
+}
+
+.lyric-card__copy-feedback--success {
+  color: var(--color-text-secondary);
+}
+
+.lyric-card__copy-feedback--error {
+  color: var(--color-error);
+}
+
 .lyric-card__divider {
   height: 1px;
   background: linear-gradient(to right, transparent, var(--color-border), transparent);

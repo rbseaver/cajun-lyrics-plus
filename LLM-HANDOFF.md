@@ -4,6 +4,11 @@ This is a running project-context log for LLM sessions, not a replacement for th
 
 When finishing meaningful repository work, add a concise, factual entry at the top. Include relevant files, decisions, and validation results; preserve older entries. Do not include secrets or sensitive data.
 
+## 2026-12-05 — Copy lyrics as plain text or Markdown
+
+- Added a keyboard-accessible “Copy lyrics” control to `LyricCard` with plain-text and Markdown actions. Plain text copies the source lyric unchanged; Markdown adds only available title and artist metadata. Success and clipboard failure use distinct accessible feedback.
+- Validation passed: focused LyricCard tests (11), full frontend suite (36, single worker), lint, production build, and `git diff --check`.
+
 ## 2026-11-18 — Render the changelog on its own page
 
 - Replaced the footer's expandable changelog with a `/changelog` page that renders the full markdown document in normal page flow. The FrancoLyrics header link and a prominent “Back to lyrics” link return to `/`.
