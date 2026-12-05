@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.0](https://github.com/rbseaver/cajun-lyrics-plus/compare/v1.7.0...v1.8.0) (2026-12-05)
+
+### Features
+
+* **web:** add dedicated changelog page ([94669b1](https://github.com/rbseaver/cajun-lyrics-plus/commit/94669b131ee52d256fe0e4e4052ef67ad424e154))
+* **web:** add lyric copy options ([a4d486c](https://github.com/rbseaver/cajun-lyrics-plus/commit/a4d486c315f2e5e1e323f6203568267cdd2ae5a1))
+
 ## [1.7.0](https://github.com/rbseaver/cajun-lyrics-plus/compare/v1.6.0...v1.7.0) (2026-11-18)
 
 ### Features
