@@ -74,9 +74,6 @@ function App() {
 
       {isChangelogPage ? (
         <main className="app-main changelog-page" id="main-content">
-          <a className="changelog-page__home" href="/">
-            Back to lyrics
-          </a>
           <Changelog />
         </main>
       ) : isResourcesPage ? (

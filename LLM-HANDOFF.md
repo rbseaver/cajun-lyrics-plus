@@ -4,6 +4,11 @@ This is a running project-context log for LLM sessions, not a replacement for th
 
 When finishing meaningful repository work, add a concise, factual entry at the top. Include relevant files, decisions, and validation results; preserve older entries. Do not include secrets or sensitive data.
 
+## 2026-12-05 — Remove changelog back link
+
+- Removed the "Back to lyrics" button from `/changelog` (redundant with the header nav's Home link) and deleted the unused `.changelog-page__home` CSS. Test now asserts the link is absent.
+- Validation passed: `npm run test:run` (43 tests), `npm run lint`, `npm run build`, `git diff --check`.
+
 ## 2026-12-05 — Release v1.9.0
 
 - Released the resources page/site nav feature plus a header-spacing tweak (`style(web)` commit, not listed in the changelog). `npm run release` needs `npx release-it --ci` non-interactively — the default run aborts on its commit prompt.

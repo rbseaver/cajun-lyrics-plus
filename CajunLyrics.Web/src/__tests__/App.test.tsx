@@ -107,7 +107,9 @@ describe('App', () => {
       within(main).getAllByRole('heading', { name: /1\.\d+\.\d+/ }).length,
     ).toBeGreaterThan(0);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    expect(screen.getByRole('link', { name: 'Back to lyrics' })).toHaveAttribute('href', '/');
+    expect(
+      screen.queryByRole('link', { name: 'Back to lyrics' }),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'FrancoLyrics home' })).toHaveAttribute('href', '/');
     expect(
       screen.queryByRole('button', { name: /search for lyrics/i }),
