@@ -1,6 +1,23 @@
+import { execSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
+
+// Stamp local dev/builds with the same `version+sha.<commit>` the Docker
+// image produces. An explicitly-set VITE_APP_VERSION (e.g. the Dockerfile's)
+// always wins; outside a git checkout we leave it unset → 'development'.
+if (!process.env.VITE_APP_VERSION) {
+  try {
+    const { version } = JSON.parse(
+      readFileSync(resolve(process.cwd(), '../package.json'), 'utf8'),
+    )
+    const sha = execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim()
+    process.env.VITE_APP_VERSION = `${version}+sha.${sha}`
+  } catch {
+    // Not a git checkout or package.json unreadable — keep the fallback.
+  }
+}
 
 // Proxy /api to the .NET API at https://localhost:7156, accepting the
 // self-signed dev cert. Shared with preview: `vite preview` does not

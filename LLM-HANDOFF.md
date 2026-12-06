@@ -4,6 +4,11 @@ This is a running project-context log for LLM sessions, not a replacement for th
 
 When finishing meaningful repository work, add a concise, factual entry at the top. Include relevant files, decisions, and validation results; preserve older entries. Do not include secrets or sensitive data.
 
+## 2026-12-05 — Stamp local builds with version+sha
+
+- `CajunLyrics.Web/vite.config.ts` now sets `VITE_APP_VERSION` to `<version>+sha.<HEAD>` (same format as the Dockerfile) when unset, so `npm run dev`/`vite build` show the release-style footer version locally. Explicit env values still win; non-git checkouts fall back to `development`. Stamp is computed at server start — restart dev after committing to refresh the SHA.
+- Validation passed: `npm run test:run` (43 tests), `npm run lint`, `npm run build` (version string verified in bundle), `git diff --check`.
+
 ## 2026-12-05 — Remove changelog back link
 
 - Removed the "Back to lyrics" button from `/changelog` (redundant with the header nav's Home link) and deleted the unused `.changelog-page__home` CSS. Test now asserts the link is absent.
