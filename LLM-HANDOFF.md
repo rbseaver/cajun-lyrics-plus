@@ -4,6 +4,11 @@ This is a running project-context log for LLM sessions, not a replacement for th
 
 When finishing meaningful repository work, add a concise, factual entry at the top. Include relevant files, decisions, and validation results; preserve older entries. Do not include secrets or sensitive data.
 
+## 2026-12-05 — Next up: API key auth
+
+- Planned work (not started): guard the API with an API key so callers can't bypass the UI and hammer the upstream CajunLyrics.com API, which is already rate-limited. User considers API-key auth sufficient for this app's scale — not pursuing heavier auth.
+- Likely shape: a config-driven key (env var, similar to `DEEPL_API_KEY`) checked in middleware or a filter on `/api/*` endpoints; `/health` and static files should stay open for container probes and the SPA. Frontend would need to send the key — decide between baking it into the SPA bundle vs. a server-side proxy approach before implementing.
+
 ## 2026-12-05 — Add HTTP smoke test for the serving path
 
 - Added `scripts/smoke.mjs` (`npm run smoke`): builds the SPA, stages `dist` into `CajunLyrics.Api/wwwroot` (now gitignored), runs the API with `ASPNETCORE_ENVIRONMENT=Docker` on port 5199, and asserts `/health`, `/`, `/resources`, `/changelog` (plus trailing-slash variants) return the SPA shell, and that the JS bundle carries the `version+sha.` stamp. No browser needed.
