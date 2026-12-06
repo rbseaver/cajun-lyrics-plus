@@ -4,10 +4,12 @@ This is a running project-context log for LLM sessions, not a replacement for th
 
 When finishing meaningful repository work, add a concise, factual entry at the top. Include relevant files, decisions, and validation results; preserve older entries. Do not include secrets or sensitive data.
 
-## 2026-12-05 — Next up: API key auth
+## 2026-12-05 — Next up: rate limiting + API key auth
 
-- Planned work (not started): guard the API with an API key so callers can't bypass the UI and hammer the upstream CajunLyrics.com API, which is already rate-limited. User considers API-key auth sufficient for this app's scale — not pursuing heavier auth.
-- Likely shape: a config-driven key (env var, similar to `DEEPL_API_KEY`) checked in middleware or a filter on `/api/*` endpoints; `/health` and static files should stay open for container probes and the SPA. Frontend would need to send the key — decide between baking it into the SPA bundle vs. a server-side proxy approach before implementing.
+- Planned work (not started): guard the API so callers can't bypass the UI and hammer the upstream CajunLyrics.com API, which is already rate-limited. User considers this level of protection sufficient for the app's scale — not pursuing heavier auth.
+- Decided approach (2026-12-05 discussion): **rate limiting is the primary control** — .NET's built-in `System.Threading.RateLimiting` (`AddRateLimiter` + `UseRateLimiter` in `Program.cs`), partitioned by client IP on `/api/*`, tuned under the upstream's limits. API key auth as secondary friction — understood to be obfuscation only (any secret in the SPA bundle is extractable), bundled via a `VITE_` env var like the version stamp.
+- Rejected alternatives: Origin/Referer checks and CORS (browsers enforce those for users, not scripts), "frontend-only" restriction (impossible — the bundle is public), signed-cookie-on-page-load (scriptable, adds a step not a wall).
+- Open questions for implementation: exact rate limits per endpoint, whether `/health` and static files stay unlimited (probes need it), where the key check lives (middleware vs. filter vs. endpoint convention), and how the key reaches the SPA in dev vs. the Docker build.
 
 ## 2026-12-05 — Add HTTP smoke test for the serving path
 
