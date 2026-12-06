@@ -4,6 +4,12 @@ This is a running project-context log for LLM sessions, not a replacement for th
 
 When finishing meaningful repository work, add a concise, factual entry at the top. Include relevant files, decisions, and validation results; preserve older entries. Do not include secrets or sensitive data.
 
+## 2026-12-05 — Refactor routing into a page table
+
+- `App.tsx` now resolves `window.location.pathname` through a `pages` map (`/` → `HomePage`, `/changelog` → `ChangelogPage`, `/resources` → `Resources`) plus a `navItems` array; each page component renders its own `<main>`. Added `HomePage.tsx` (search UI + `useLyricSearch`, moved out of `App`) and `ChangelogPage.tsx` (thin wrapper over `Changelog`); `Resources` now renders its own `<main>`.
+- Unknown paths still fall back to home — pinned by a new characterization test. Adding a route is now: one `pages` row + one `navItems` row (if it belongs in the nav) + a component.
+- Validation passed: `npm run test:run` (44 tests), `npm run lint`, `npm run build`.
+
 ## 2026-12-05 — Next up: rate limiting + API key auth
 
 - Planned work (not started): guard the API so callers can't bypass the UI and hammer the upstream CajunLyrics.com API, which is already rate-limited. User considers this level of protection sufficient for the app's scale — not pursuing heavier auth.

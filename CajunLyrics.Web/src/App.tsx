@@ -1,22 +1,34 @@
 import './index.css';
-import { SearchForm } from './components/SearchForm';
-import { LyricCard } from './components/LyricCard';
-import { EmptyState } from './components/EmptyState';
-import { ErrorMessage } from './components/ErrorMessage';
-import { Changelog } from './components/Changelog';
+import { HomePage } from './components/HomePage';
+import { ChangelogPage } from './components/ChangelogPage';
 import { Resources } from './components/Resources';
-import { useLyricSearch } from './hooks/useLyricSearch';
+
+const pages = {
+  '/': HomePage,
+  '/changelog': ChangelogPage,
+  '/resources': Resources,
+} as const;
+
+const navItems = [
+  { path: '/', label: 'Home' },
+  { path: '/resources', label: 'Resources' },
+] as const;
+
+type PagePath = keyof typeof pages;
+
+// Pathname routing without a router library: normalize trailing slashes and
+// case, look the path up in `pages`, and fall back to home for anything else.
+const resolvePath = (pathname: string): PagePath => {
+  const normalized =
+    pathname === '/' ? pathname : pathname.replace(/\/+$/, '').toLowerCase();
+  return normalized in pages ? (normalized as PagePath) : '/';
+};
 
 function App() {
   const appVersion = import.meta.env.VITE_APP_VERSION ?? 'development';
-  const pathname = window.location.pathname;
-  const page = pathname === '/'
-    ? pathname
-    : pathname.replace(/\/+$/, '').toLowerCase();
-  const isChangelogPage = page === '/changelog';
-  const isResourcesPage = page === '/resources';
-  const isHomePage = !isChangelogPage && !isResourcesPage;
-  const { status, result, results, errorMessage, searchResults, selectResult } = useLyricSearch();
+  const path = resolvePath(window.location.pathname);
+  const Page = pages[path];
+  const isHomePage = path === '/';
 
   return (
     <div className="app">
@@ -47,24 +59,17 @@ function App() {
         </a>
         <nav className="app-nav" aria-label="Site">
           <ul className="app-nav__list">
-            <li className="app-nav__item">
-              <a
-                className="app-nav__link"
-                href="/"
-                aria-current={isHomePage ? 'page' : undefined}
-              >
-                Home
-              </a>
-            </li>
-            <li className="app-nav__item">
-              <a
-                className="app-nav__link"
-                href="/resources"
-                aria-current={isResourcesPage ? 'page' : undefined}
-              >
-                Resources
-              </a>
-            </li>
+            {navItems.map((item) => (
+              <li key={item.path} className="app-nav__item">
+                <a
+                  className="app-nav__link"
+                  href={item.path}
+                  aria-current={path === item.path ? 'page' : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
           </ul>
         </nav>
         <p className="app-header__subtitle">
@@ -72,56 +77,7 @@ function App() {
         </p>
       </header>
 
-      {isChangelogPage ? (
-        <main className="app-main changelog-page" id="main-content">
-          <Changelog />
-        </main>
-      ) : isResourcesPage ? (
-        <main className="app-main resources-page" id="main-content">
-          <Resources />
-        </main>
-      ) : (
-        <main className="app-main" id="main-content">
-          <SearchForm onSearch={searchResults} isLoading={status === 'loading'} />
-
-          {status === 'idle' && <EmptyState />}
-
-          {status === 'success' && result && <LyricCard result={result} />}
-
-          {status === 'results' && results.length > 0 && (
-            <section className="search-results" aria-label="Search results">
-              <h2 className="search-results__title">Matching lyrics</h2>
-              <ul className="search-results__list">
-                {results.map((item) => (
-                  <li key={item.id ?? `${item.artist}-${item.title}`}>
-                    <button
-                      type="button"
-                      className="search-results__button"
-                      onClick={() => void selectResult(item)}
-                    >
-                      <span className="search-results__artist">{item.artist}</span>
-                      <span className="search-results__title">{item.title}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {status === 'not_found' && (
-            <ErrorMessage
-              message={errorMessage ?? 'No lyrics found for that search.'}
-              isNotFound
-            />
-          )}
-
-          {status === 'error' && (
-            <ErrorMessage
-              message={errorMessage ?? 'Something went wrong. Please try again.'}
-            />
-          )}
-        </main>
-      )}
+      <Page />
 
       <footer className="app-footer">
         <p>

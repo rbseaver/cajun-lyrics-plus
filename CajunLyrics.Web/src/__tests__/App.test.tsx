@@ -233,6 +233,17 @@ describe('App', () => {
     expect(screen.queryByRole('main')).toHaveClass('changelog-page');
   });
 
+  it('falls back to the home page for an unknown route', () => {
+    window.history.replaceState({}, '', '/not-a-real-page');
+    mockIdleSearch();
+
+    render(<App />);
+
+    expect(screen.getByLabelText(/welcome message/i)).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expectSiteNav('Home');
+  });
+
   it('shows a site nav with Home and Resources links on the home page', () => {
     mockIdleSearch();
 
