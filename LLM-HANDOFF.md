@@ -4,6 +4,12 @@ This is a running project-context log for LLM sessions, not a replacement for th
 
 When finishing meaningful repository work, add a concise, factual entry at the top. Include relevant files, decisions, and validation results; preserve older entries. Do not include secrets or sensitive data.
 
+## 2026-12-05 — Add HTTP smoke test for the serving path
+
+- Added `scripts/smoke.mjs` (`npm run smoke`): builds the SPA, stages `dist` into `CajunLyrics.Api/wwwroot` (now gitignored), runs the API with `ASPNETCORE_ENVIRONMENT=Docker` on port 5199, and asserts `/health`, `/`, `/resources`, `/changelog` (plus trailing-slash variants) return the SPA shell, and that the JS bundle carries the `version+sha.` stamp. No browser needed.
+- Wired a `smoke_tests` job into both `.github/workflows/ci.yml` (setup-node + setup-dotnet) and `.gitlab-ci.yml` (Node 22 installed into the dotnet/sdk image via NodeSource); added to both `release_gate` needs lists.
+- Validation passed: `npm run smoke` locally — all 8 checks green; both CI YAMLs parse.
+
 ## 2026-12-05 — Stamp local builds with version+sha
 
 - `CajunLyrics.Web/vite.config.ts` now sets `VITE_APP_VERSION` to `<version>+sha.<HEAD>` (same format as the Dockerfile) when unset, so `npm run dev`/`vite build` show the release-style footer version locally. Explicit env values still win; non-git checkouts fall back to `development`. Stamp is computed at server start — restart dev after committing to refresh the SHA.

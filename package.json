@@ -4,6 +4,7 @@
   "version": "1.9.0",
   "scripts": {
     "dev": "concurrently -k -n api,web \"dotnet run --project CajunLyrics.Api\" \"npm --prefix CajunLyrics.Web run dev\"",
+    "smoke": "node scripts/smoke.mjs",
     "release": "release-it",
     "docker:build": "docker build --file CajunLyrics.Api/Dockerfile --tag cajunlyrics-plus:local .",
     "docker:publish": "docker tag cajunlyrics-plus:local cajunlyrics-plus:latest && docker tag cajunlyrics-plus:local cajunlyrics-plus:$npm_package_version",

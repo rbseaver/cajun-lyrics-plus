@@ -53,6 +53,20 @@ integration_tests:
       - test-results/
     expire_in: 7 days
 
+# HTTP-level smoke test of the production serving path: builds the SPA,
+# stages it into wwwroot, runs the API with ASPNETCORE_ENVIRONMENT=Docker,
+# and asserts the pages and deep links respond. Needs both Node and .NET,
+# so Node 22 is installed into the SDK image.
+smoke_tests:
+  stage: test
+  image: mcr.microsoft.com/dotnet/sdk:10.0
+  before_script:
+    - curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+    - apt-get install -y nodejs
+  script:
+    - npm --prefix CajunLyrics.Web ci
+    - npm run smoke
+
 # Builds the image so Dockerfile breakage shows up as a red pipeline.
 # Build only — no push until a registry is chosen.
 image_build:
@@ -81,6 +95,7 @@ release_gate:
     - frontend_tests
     - unit_tests
     - integration_tests
+    - smoke_tests
     - image_build
   rules:
     - if: '$CI_COMMIT_TAG'
