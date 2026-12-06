@@ -1,10 +1,43 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import App from '../App';
 import { useLyricSearch } from '../hooks/useLyricSearch';
 
 vi.mock('../hooks/useLyricSearch', () => ({
   useLyricSearch: vi.fn(),
 }));
+
+const mockIdleSearch = () => {
+  vi.mocked(useLyricSearch).mockReturnValue({
+    status: 'idle',
+    result: null,
+    results: [],
+    errorMessage: null,
+    search: vi.fn(),
+    searchResults: vi.fn(),
+    selectResult: vi.fn(),
+    reset: vi.fn(),
+  });
+};
+
+const expectSiteNav = (currentPage?: 'Home' | 'Resources') => {
+  const header = screen.getByRole('banner');
+  const nav = within(header).getByRole('navigation', { name: 'Site' });
+  expect(within(nav).getAllByRole('link')).toHaveLength(2);
+  const homeLink = within(nav).getByRole('link', { name: 'Home' });
+  const resourcesLink = within(nav).getByRole('link', { name: 'Resources' });
+  expect(homeLink).toHaveAttribute('href', '/');
+  expect(resourcesLink).toHaveAttribute('href', '/resources');
+  if (currentPage === 'Home') {
+    expect(homeLink).toHaveAttribute('aria-current', 'page');
+    expect(resourcesLink).not.toHaveAttribute('aria-current');
+  } else if (currentPage === 'Resources') {
+    expect(resourcesLink).toHaveAttribute('aria-current', 'page');
+    expect(homeLink).not.toHaveAttribute('aria-current');
+  } else {
+    expect(homeLink).not.toHaveAttribute('aria-current');
+    expect(resourcesLink).not.toHaveAttribute('aria-current');
+  }
+};
 
 describe('App', () => {
   afterEach(() => {
@@ -68,10 +101,17 @@ describe('App', () => {
 
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: 'Changelog' })).toBeInTheDocument();
+    const main = screen.getByRole('main');
+    expect(within(main).getByRole('heading', { name: 'Changelog' })).toBeInTheDocument();
+    expect(
+      within(main).getAllByRole('heading', { name: /1\.\d+\.\d+/ }).length,
+    ).toBeGreaterThan(0);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('link', { name: 'Back to lyrics' })).toHaveAttribute('href', '/');
     expect(screen.getByRole('link', { name: 'FrancoLyrics home' })).toHaveAttribute('href', '/');
+    expect(
+      screen.queryByRole('button', { name: /search for lyrics/i }),
+    ).not.toBeInTheDocument();
   });
 
   it('renders lyric results when the search succeeds', () => {
@@ -134,5 +174,86 @@ describe('App', () => {
     render(<App />);
 
     expect(screen.getByRole('alert')).toHaveTextContent('No lyrics found for that artist and title.');
+  });
+
+  it('renders the resources page with a single Resources heading and placeholder text', () => {
+    window.history.replaceState({}, '', '/resources');
+    mockIdleSearch();
+
+    render(<App />);
+
+    const main = screen.getByRole('main');
+    expect(
+      within(main).getByRole('heading', { level: 1, name: 'Resources' }),
+    ).toBeInTheDocument();
+    expect(within(main).getByText(/being compiled/i)).toBeInTheDocument();
+    expect(
+      within(main).getByText(/Cajun, Canadian, Acadian, and Québécois French/i),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(
+      screen.queryByRole('button', { name: /search for lyrics/i }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Version / })).toHaveAttribute(
+      'href',
+      '/changelog',
+    );
+  });
+
+  it('renders a single page heading on the home page', () => {
+    mockIdleSearch();
+
+    render(<App />);
+
+    const h1s = screen.getAllByRole('heading', { level: 1 });
+    expect(h1s).toHaveLength(1);
+    expect(h1s[0]).toHaveTextContent('FrancoLyrics');
+  });
+
+  it('renders the resources page for a trailing-slash /resources/ URL', () => {
+    window.history.replaceState({}, '', '/resources/');
+    mockIdleSearch();
+
+    render(<App />);
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Resources' }),
+    ).toBeInTheDocument();
+  });
+
+  it('renders the changelog page for a trailing-slash /changelog/ URL', () => {
+    window.history.replaceState({}, '', '/changelog/');
+    mockIdleSearch();
+
+    render(<App />);
+
+    expect(screen.getByRole('heading', { name: 'Changelog' })).toBeInTheDocument();
+    expect(screen.queryByRole('main')).toHaveClass('changelog-page');
+  });
+
+  it('shows a site nav with Home and Resources links on the home page', () => {
+    mockIdleSearch();
+
+    render(<App />);
+
+    expectSiteNav('Home');
+  });
+
+  it('shows a site nav with Home and Resources links on the resources page', () => {
+    window.history.replaceState({}, '', '/resources');
+    mockIdleSearch();
+
+    render(<App />);
+
+    expectSiteNav('Resources');
+  });
+
+  it('shows a site nav with Home and Resources links on the changelog page', () => {
+    window.history.replaceState({}, '', '/changelog');
+    mockIdleSearch();
+
+    render(<App />);
+
+    expectSiteNav();
   });
 });

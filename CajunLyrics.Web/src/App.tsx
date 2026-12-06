@@ -4,11 +4,18 @@ import { LyricCard } from './components/LyricCard';
 import { EmptyState } from './components/EmptyState';
 import { ErrorMessage } from './components/ErrorMessage';
 import { Changelog } from './components/Changelog';
+import { Resources } from './components/Resources';
 import { useLyricSearch } from './hooks/useLyricSearch';
 
 function App() {
   const appVersion = import.meta.env.VITE_APP_VERSION ?? 'development';
-  const isChangelogPage = window.location.pathname === '/changelog';
+  const pathname = window.location.pathname;
+  const page = pathname === '/'
+    ? pathname
+    : pathname.replace(/\/+$/, '').toLowerCase();
+  const isChangelogPage = page === '/changelog';
+  const isResourcesPage = page === '/resources';
+  const isHomePage = !isChangelogPage && !isResourcesPage;
   const { status, result, results, errorMessage, searchResults, selectResult } = useLyricSearch();
 
   return (
@@ -32,12 +39,34 @@ function App() {
             <circle cx="6" cy="18" r="3" />
             <circle cx="18" cy="16" r="3" />
           </svg>
-          {isChangelogPage ? (
-            <span className="app-header__title">FrancoLyrics</span>
-          ) : (
+          {isHomePage ? (
             <h1 className="app-header__title">FrancoLyrics</h1>
+          ) : (
+            <span className="app-header__title">FrancoLyrics</span>
           )}
         </a>
+        <nav className="app-nav" aria-label="Site">
+          <ul className="app-nav__list">
+            <li className="app-nav__item">
+              <a
+                className="app-nav__link"
+                href="/"
+                aria-current={isHomePage ? 'page' : undefined}
+              >
+                Home
+              </a>
+            </li>
+            <li className="app-nav__item">
+              <a
+                className="app-nav__link"
+                href="/resources"
+                aria-current={isResourcesPage ? 'page' : undefined}
+              >
+                Resources
+              </a>
+            </li>
+          </ul>
+        </nav>
         <p className="app-header__subtitle">
           Lyrics from French North America
         </p>
@@ -49,6 +78,10 @@ function App() {
             Back to lyrics
           </a>
           <Changelog />
+        </main>
+      ) : isResourcesPage ? (
+        <main className="app-main resources-page" id="main-content">
+          <Resources />
         </main>
       ) : (
         <main className="app-main" id="main-content">

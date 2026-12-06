@@ -156,6 +156,37 @@ body::before {
   letter-spacing: 0.01em;
 }
 
+.app-nav {
+  margin-top: 0.9rem;
+}
+
+.app-nav__list {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.app-nav__link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  color: var(--color-accent-bright);
+  font-weight: 600;
+  font-size: 0.95rem;
+  border: 1px solid var(--color-border-focus);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.app-nav__link:hover {
+  color: var(--color-text-primary);
+  background: var(--color-bg-elevated);
+}
+
 /* ============================================================
    Main Content
    ============================================================ */
@@ -793,6 +824,24 @@ body::before {
 
 .changelog-page__content a {
   color: var(--color-accent-bright);
+}
+
+.resources-page__content {
+  padding: 1.5rem;
+  text-align: left;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+}
+
+.resources-page__title {
+  margin: 0 0 0.75rem;
+  color: var(--color-text-primary);
+}
+
+.resources-page__intro {
+  margin: 0;
+  color: var(--color-text-secondary);
 }
 
 /* ============================================================
