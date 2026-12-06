@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.9.0](https://github.com/rbseaver/cajun-lyrics-plus/compare/v1.8.0...v1.9.0) (2026-12-06)
+
+### Features
+
+* **web:** add resources page and site navigation ([664c9ed](https://github.com/rbseaver/cajun-lyrics-plus/commit/664c9ed78dec979d9c3a012576873c3fdeab905a))
+
 ## [1.8.0](https://github.com/rbseaver/cajun-lyrics-plus/compare/v1.7.0...v1.8.0) (2026-12-05)
 
 ### Features
