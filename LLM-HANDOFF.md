@@ -4,6 +4,11 @@ This is a running project-context log for LLM sessions, not a replacement for th
 
 When finishing meaningful repository work, add a concise, factual entry at the top. Include relevant files, decisions, and validation results; preserve older entries. Do not include secrets or sensitive data.
 
+## 2026-12-05 — Release v1.9.0
+
+- Released the resources page/site nav feature plus a header-spacing tweak (`style(web)` commit, not listed in the changelog). `npm run release` needs `npx release-it --ci` non-interactively — the default run aborts on its commit prompt.
+- Pushed `main` and tag `v1.9.0` (`7d3888d`).
+
 ## 2026-12-05 — Add /resources page and site nav
 
 - Added a `/resources` route in `CajunLyrics.Web/src/App.tsx` alongside `/changelog` via pathname checks (`isChangelogPage`, `isResourcesPage`, `isHomePage`); the pathname is normalized (trailing slashes stripped, lowercased) before comparison so `/resources/` and `/changelog/` render correctly, and the header title renders as `<h1>` only on the home page so sub-pages keep a single h1.
