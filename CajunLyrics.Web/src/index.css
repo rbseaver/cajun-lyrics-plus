@@ -124,13 +124,16 @@ body::before {
   padding: 2.5rem 1.5rem 2rem;
   text-align: center;
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
 }
 
 .app-header__logo {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  margin-bottom: 0.5rem;
 }
 
 .app-header__logo-icon {
@@ -154,10 +157,6 @@ body::before {
   color: var(--color-text-secondary);
   font-weight: 400;
   letter-spacing: 0.01em;
-}
-
-.app-nav {
-  margin-top: 0.9rem;
 }
 
 .app-nav__list {
