@@ -2,6 +2,7 @@ using CajunLyrics.Api.Middleware;
 using CajunLyrics.Lib.Configuration;
 using CajunLyrics.Lib.Http;
 using CajunLyrics.Lib.Services;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using Scalar.AspNetCore;
@@ -94,6 +95,20 @@ builder.Services.AddHttpClient<ITranslationService, DeepLTranslationService>(cli
 builder.Services.AddHealthChecks();
 
 var app = builder.Build();
+
+// The app always runs behind a TLS-terminating proxy (Render, or a local
+// reverse proxy), so RemoteIpAddress is the proxy's address unless we honor
+// X-Forwarded-For. The rate limiter partitions by client IP — without this,
+// every visitor would share the proxy's single bucket. Clearing the known
+// networks/proxies trusts the header from any peer; acceptable here because
+// the container is only reachable through the hosting proxy anyway.
+var forwardedHeadersOptions = new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor
+};
+forwardedHeadersOptions.KnownIPNetworks.Clear();
+forwardedHeadersOptions.KnownProxies.Clear();
+app.UseForwardedHeaders(forwardedHeadersOptions);
 
 // Only Development gets HTTP→HTTPS redirection. In every other environment the
 // app runs behind a proxy that terminates TLS, and redirecting here would fight it.

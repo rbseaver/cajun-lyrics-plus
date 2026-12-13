@@ -74,6 +74,49 @@ public class WhenRateLimitingLyricsEndpoints
     }
 
     [Test]
+    public async Task ShouldPartitionRateLimitsByForwardedClientIp()
+    {
+        // Behind the hosting proxy RemoteIpAddress is the proxy's address;
+        // X-Forwarded-For carries the real client IP and must drive the
+        // partition, or every visitor would share one bucket.
+        using var firstIp = CreateClientForIp("203.0.113.1");
+        using var secondIp = CreateClientForIp("203.0.113.2");
+
+        for (var i = 0; i < LyricPermitLimit; i++)
+        {
+            await firstIp.GetAsync("/api/Lyrics/lyric");
+        }
+
+        var exhausted = await firstIp.GetAsync("/api/Lyrics/lyric");
+        exhausted.StatusCode.Should().Be(HttpStatusCode.TooManyRequests);
+
+        var otherIp = await secondIp.GetAsync("/api/Lyrics/lyric");
+        otherIp.StatusCode.Should().Be(HttpStatusCode.BadRequest,
+            "a different client IP gets its own fresh window");
+    }
+
+    [Test]
+    public async Task ShouldNotConsumeRateLimitPermitsOnRejectedKeys()
+    {
+        // The API-key middleware runs before the rate limiter, so rejected
+        // requests must not burn permits. A dedicated forwarded IP keeps this
+        // off the shared "unknown" partition the exhaustion test consumes.
+        using var keyless = rateLimitedFactory.CreateClient();
+        keyless.DefaultRequestHeaders.Add("X-Forwarded-For", "203.0.113.3");
+        using var keyed = CreateClientForIp("203.0.113.3");
+
+        for (var i = 0; i < LyricPermitLimit + 10; i++)
+        {
+            var rejected = await keyless.GetAsync("/api/Lyrics/lyric");
+            rejected.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        }
+
+        var response = await keyed.GetAsync("/api/Lyrics/lyric");
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest,
+            "keyless 401s ran first and must not have consumed the window");
+    }
+
+    [Test]
     public async Task ShouldNotRateLimitTheHealthProbe()
     {
         var response = await client.GetAsync("/health");
@@ -92,5 +135,13 @@ public class WhenRateLimitingLyricsEndpoints
             new { text = "Bonjour" });
 
         response.StatusCode.Should().NotBe(HttpStatusCode.TooManyRequests);
+    }
+
+    private HttpClient CreateClientForIp(string ip)
+    {
+        var ipClient = rateLimitedFactory.CreateClient();
+        ipClient.DefaultRequestHeaders.Add("X-Api-Key", LocalUpstream.ApiKey);
+        ipClient.DefaultRequestHeaders.Add("X-Forwarded-For", ip);
+        return ipClient;
     }
 }

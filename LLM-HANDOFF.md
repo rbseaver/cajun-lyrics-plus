@@ -4,6 +4,12 @@ This is a running project-context log for LLM sessions, not a replacement for th
 
 When finishing meaningful repository work, add a concise, factual entry at the top. Include relevant files, decisions, and validation results; preserve older entries. Do not include secrets or sensitive data.
 
+## 2026-12-13 — Honor X-Forwarded-For for rate-limit partitions
+
+- Retroactive audit of the rate-limit/API-key work found a real defect: `GetPartitionKey` used `Connection.RemoteIpAddress`, which behind Render's proxy is the proxy's IP — every visitor would have shared one bucket. `Program.cs` now calls `UseForwardedHeaders` (X-Forwarded-For only, known networks/proxies cleared so any peer is trusted) before the pipeline. Render appends the real client IP, and `ForwardLimit=1` keeps only the rightmost entry, so spoofed XFF can't mint fresh partitions there.
+- New integration tests: `ShouldPartitionRateLimitsByForwardedClientIp` (two XFF IPs get independent windows) and `ShouldNotConsumeRateLimitPermitsOnRejectedKeys` (401s never reach the limiter). 34 non-live integration tests pass; build clean.
+- Review note: audit/review ran same-context (host lacks subagent isolation) — disclosed per global AGENTS.md.
+
 ## 2026-12-13 — API_KEY env fallback for single-var deploys (Render)
 
 - `ApiKeyMiddleware` now falls back to the plain `API_KEY` environment variable when `ApiKey:Value` is empty — Render's dashboard only offers ordinary env vars, and Render auto-exposes service env vars as Docker build args. The Dockerfile frontend stage declares `ARG API_KEY` and builds with `VITE_API_KEY="${VITE_API_KEY:-${API_KEY}}"`, so **one `API_KEY` env var on Render covers both the baked-in SPA key and the runtime check**. Explicit `VITE_API_KEY`/`ApiKey__Value` still win where set.
