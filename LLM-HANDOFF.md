@@ -4,6 +4,10 @@ This is a running project-context log for LLM sessions, not a replacement for th
 
 When finishing meaningful repository work, add a concise, factual entry at the top. Include relevant files, decisions, and validation results; preserve older entries. Do not include secrets or sensitive data.
 
+## 2026-12-13 — Release v1.10.0
+
+- Released the rate-limit + API-key guard feature (plus the earlier changelog back-link removal). `npx release-it --ci` bumped to 1.10.0, updated `CHANGELOG.md`, tagged `v1.10.0`, pushed `main` with `--follow-tags`.
+
 ## 2026-12-13 — Rate limiting + API key guard on /api/*
 
 - Implemented the planned upstream-protection work: `CajunLyrics.Api/Middleware/ApiKeyMiddleware.cs` rejects every `/api/*` request without a matching `X-Api-Key` header (401 + short body, constant-time compare). Expected value comes from `ApiKey:Value` config; **empty/unset fails closed** — all API calls 401. `/health`, static files and the SPA fallback are exempt. `Program.cs` pipeline: `UseStaticFiles` → key middleware → `UseRateLimiter` → endpoints.
