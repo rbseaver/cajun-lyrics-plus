@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.0](https://github.com/rbseaver/cajun-lyrics-plus/compare/v1.9.0...v1.10.0) (2026-12-13)
+
+### Features
+
+* guard /api/* with per-IP rate limits and an API key ([968293b](https://github.com/rbseaver/cajun-lyrics-plus/commit/968293b4709f4db32fa8e2015918b04cc0f820de))
+* **web:** drop redundant back link from changelog page ([7b8847d](https://github.com/rbseaver/cajun-lyrics-plus/commit/7b8847d3d59554462652df56a95297248dd0d19c))
+
 ## [1.9.0](https://github.com/rbseaver/cajun-lyrics-plus/compare/v1.8.0...v1.9.0) (2026-12-06)
 
 ### Features

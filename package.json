@@ -1,7 +1,7 @@
 {
   "name": "cajun-lyrics-plus",
   "private": true,
-  "version": "1.9.0",
+  "version": "1.10.0",
   "scripts": {
     "dev": "concurrently -k -n api,web \"dotnet run --project CajunLyrics.Api\" \"npm --prefix CajunLyrics.Web run dev\"",
     "smoke": "node scripts/smoke.mjs",
