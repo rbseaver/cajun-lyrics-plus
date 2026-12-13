@@ -6,9 +6,10 @@ namespace CajunLyrics.Api.Middleware;
 
 /// <summary>
 /// Requires the <see cref="HeaderName"/> header on every <c>/api/*</c> request.
-/// The expected value comes from the <c>ApiKey:Value</c> configuration key; when
-/// it is unset or empty every API request is rejected, so a deployment that
-/// forgets the key fails closed instead of silently serving the upstream proxy
+/// The expected value comes from <c>ApiKey:Value</c>, falling back to the
+/// <c>API_KEY</c> environment variable; when neither is set every API request
+/// is rejected, so a deployment that forgets the key fails closed instead of
+/// silently serving the upstream proxy
 /// to anyone. Non-API paths (health probe, static SPA files, fallback) pass
 /// through untouched.
 /// </summary>
@@ -24,7 +25,17 @@ public sealed class ApiKeyMiddleware
     public ApiKeyMiddleware(RequestDelegate next, IConfiguration configuration)
     {
         this.next = next;
-        expectedKeyBytes = Encoding.UTF8.GetBytes(configuration["ApiKey:Value"] ?? string.Empty);
+
+        // ApiKey:Value wins; API_KEY is the plain-env-var fallback so hosts
+        // like Render only need one variable (which also becomes the VITE_API_KEY
+        // build arg — see the Dockerfile).
+        var configured = configuration["ApiKey:Value"];
+        if (string.IsNullOrEmpty(configured))
+        {
+            configured = configuration["API_KEY"];
+        }
+
+        expectedKeyBytes = Encoding.UTF8.GetBytes(configured ?? string.Empty);
     }
 
     public async Task InvokeAsync(HttpContext context)

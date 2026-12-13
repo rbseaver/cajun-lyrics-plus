@@ -93,6 +93,62 @@ public class WhenUsingApiKeyMiddleware
     }
 
     [Test]
+    public async Task ShouldFallBackToTheApiKeyEnvironmentVariable()
+    {
+        var nextCalled = false;
+        RequestDelegate next = _ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        };
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["API_KEY"] = "env-api-key"
+            })
+            .Build();
+        var middleware = new ApiKeyMiddleware(next, configuration);
+
+        var context = new DefaultHttpContext();
+        context.Request.Path = "/api/Lyrics/lyric";
+        context.Request.Headers[ApiKeyMiddleware.HeaderName] = "env-api-key";
+        context.Response.Body = new MemoryStream();
+
+        await middleware.InvokeAsync(context);
+
+        nextCalled.Should().BeTrue("hosts like Render only offer plain env vars, not ApiKey__Value");
+    }
+
+    [Test]
+    public async Task ShouldPreferConfiguredValueOverTheEnvironmentVariable()
+    {
+        var nextCalled = false;
+        RequestDelegate next = _ =>
+        {
+            nextCalled = true;
+            return Task.CompletedTask;
+        };
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["ApiKey:Value"] = ExpectedKey,
+                ["API_KEY"] = "env-api-key"
+            })
+            .Build();
+        var middleware = new ApiKeyMiddleware(next, configuration);
+
+        var context = new DefaultHttpContext();
+        context.Request.Path = "/api/Lyrics/lyric";
+        context.Request.Headers[ApiKeyMiddleware.HeaderName] = "env-api-key";
+        context.Response.Body = new MemoryStream();
+
+        await middleware.InvokeAsync(context);
+
+        nextCalled.Should().BeFalse("the explicit ApiKey:Value config wins over the API_KEY fallback");
+        context.Response.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
+    }
+
+    [Test]
     public async Task ShouldPassApiRequestsWithTheCorrectKey()
     {
         var (statusCode, nextCalled, _) = await InvokeAsync("/api/Lyrics/lyric", providedKey: ExpectedKey);

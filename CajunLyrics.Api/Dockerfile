@@ -6,7 +6,10 @@ WORKDIR /src/CajunLyrics.Web
 ARG APP_COMMIT
 ARG RENDER_GIT_COMMIT=unknown
 # Baked into the SPA bundle: the API key the browser sends as X-Api-Key.
+# Render exposes service env vars as build args, so API_KEY covers both this
+# and the runtime check when VITE_API_KEY is not set explicitly.
 ARG VITE_API_KEY=
+ARG API_KEY=
 COPY package.json /src/package.json
 COPY CHANGELOG.md /src/CHANGELOG.md
 COPY CajunLyrics.Web/package*.json ./
@@ -14,7 +17,7 @@ RUN npm ci
 COPY CajunLyrics.Web .
 RUN APP_VERSION="$(node -p "require('/src/package.json').version")" && \
     APP_COMMIT="${APP_COMMIT:-${RENDER_GIT_COMMIT}}" && \
-    VITE_APP_VERSION="${APP_VERSION}+sha.${APP_COMMIT}" VITE_API_KEY="${VITE_API_KEY}" npm run build
+    VITE_APP_VERSION="${APP_VERSION}+sha.${APP_COMMIT}" VITE_API_KEY="${VITE_API_KEY:-${API_KEY}}" npm run build
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 RUN apt-get update \

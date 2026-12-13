@@ -4,6 +4,11 @@ This is a running project-context log for LLM sessions, not a replacement for th
 
 When finishing meaningful repository work, add a concise, factual entry at the top. Include relevant files, decisions, and validation results; preserve older entries. Do not include secrets or sensitive data.
 
+## 2026-12-13 — API_KEY env fallback for single-var deploys (Render)
+
+- `ApiKeyMiddleware` now falls back to the plain `API_KEY` environment variable when `ApiKey:Value` is empty — Render's dashboard only offers ordinary env vars, and Render auto-exposes service env vars as Docker build args. The Dockerfile frontend stage declares `ARG API_KEY` and builds with `VITE_API_KEY="${VITE_API_KEY:-${API_KEY}}"`, so **one `API_KEY` env var on Render covers both the baked-in SPA key and the runtime check**. Explicit `VITE_API_KEY`/`ApiKey__Value` still win where set.
+- Validation: 11 middleware unit tests pass (2 new: env fallback, config precedence).
+
 ## 2026-12-13 — Release v1.10.0
 
 - Released the rate-limit + API-key guard feature (plus the earlier changelog back-link removal). `npx release-it --ci` bumped to 1.10.0, updated `CHANGELOG.md`, tagged `v1.10.0`, pushed `main` with `--follow-tags`.
