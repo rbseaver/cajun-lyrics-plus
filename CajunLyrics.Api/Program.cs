@@ -1,14 +1,59 @@
+using CajunLyrics.Api.Middleware;
 using CajunLyrics.Lib.Configuration;
 using CajunLyrics.Lib.Http;
 using CajunLyrics.Lib.Services;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using Scalar.AspNetCore;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
 builder.Services.AddControllers();
+
+// Per-IP fixed-window limits on the two endpoints that fan out to the
+// upstream CajunLyrics API, which rate-limits at roughly 6 requests per
+// 10 seconds. Policies are opt-in per action via [EnableRateLimiting];
+// rejected requests get a 429 with a Retry-After hint.
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (context, cancellationToken) =>
+    {
+        if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+        {
+            context.HttpContext.Response.Headers.RetryAfter =
+                ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString();
+        }
+
+        context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        await context.HttpContext.Response.WriteAsync("Rate limit exceeded. Try again later.", cancellationToken);
+    };
+
+    options.AddPolicy(CajunLyrics.Api.RateLimitPolicies.Lyric, httpContext => RateLimitPartition.GetFixedWindowLimiter(
+        GetPartitionKey(httpContext),
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 60,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0
+        }));
+
+    options.AddPolicy(CajunLyrics.Api.RateLimitPolicies.Search, httpContext => RateLimitPartition.GetFixedWindowLimiter(
+        GetPartitionKey(httpContext),
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 30,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0
+        }));
+});
+
+static string GetPartitionKey(HttpContext httpContext) =>
+    httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
@@ -71,10 +116,15 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseStaticFiles();
+
+// Guards every /api/* path; static files, the health probe and the SPA
+// fallback above/below stay reachable without a key.
+app.UseMiddleware<ApiKeyMiddleware>();
+app.UseRateLimiter();
 app.UseAuthorization();
 
-app.MapControllers();
 app.MapHealthChecks("/health");
+app.MapControllers();
 app.MapFallbackToFile("index.html");
 
 app.Run();

@@ -4,6 +4,15 @@ This is a running project-context log for LLM sessions, not a replacement for th
 
 When finishing meaningful repository work, add a concise, factual entry at the top. Include relevant files, decisions, and validation results; preserve older entries. Do not include secrets or sensitive data.
 
+## 2026-12-13 — Rate limiting + API key guard on /api/*
+
+- Implemented the planned upstream-protection work: `CajunLyrics.Api/Middleware/ApiKeyMiddleware.cs` rejects every `/api/*` request without a matching `X-Api-Key` header (401 + short body, constant-time compare). Expected value comes from `ApiKey:Value` config; **empty/unset fails closed** — all API calls 401. `/health`, static files and the SPA fallback are exempt. `Program.cs` pipeline: `UseStaticFiles` → key middleware → `UseRateLimiter` → endpoints.
+- Rate limiting via `AddRateLimiter` + named policies in `RateLimitPolicies.cs`, applied with `[EnableRateLimiting]` on the two upstream-calling actions: `lyric` 60/min, `search` 30/min, fixed window partitioned by client IP. 429 responses include `Retry-After`. Translation is key-gated (whole `/api/*` surface) but NOT rate-limited.
+- SPA sends the key via `apiRequestHeaders()` (`src/api/apiRequestHeaders.ts`) reading `VITE_API_KEY` at build/dev time; wired into `lyricsApi.ts` and `translationApi.ts`. Added `CajunLyrics.Web/.env.example` (`VITE_API_KEY=dev-api-key`) and gitignored `.env*`.
+- Config/deploy: `appsettings.Development.json` sets dev default `dev-api-key`; `appsettings.json` ships empty (fail closed). `docker-compose.yml` passes one `API_KEY` env var to both sides — `ApiKey__Value` (runtime) and `VITE_API_KEY` build arg (baked into bundle). **Deployments must set `API_KEY` at image build time AND runtime or the SPA/API pair won't agree.** Render/other hosts need the same two-sided wiring.
+- Tests: 9 unit tests for the middleware (`WhenUsingApiKeyMiddleware`), integration fixtures `WhenGuardingApiRequests` (401/200/bypasses) and `WhenRateLimitingLyricsEndpoints` (exhausts real 60/30 windows on a dedicated factory so partitions can't leak). `LocalUpstream` now configures `ApiKey:Value` and `WhenCallingLyricsEndpoint`'s client sends the header.
+- Validation passed: `dotnet build` clean (only the known NU1902 advisory), 86 unit + 32 non-live integration tests, 48 frontend tests, oxlint, `vite build`, `git diff --check`. Live-tier fixture untouched (it exercises Lib directly, no HTTP pipeline).
+
 ## 2026-12-05 — Refactor routing into a page table
 
 - `App.tsx` now resolves `window.location.pathname` through a `pages` map (`/` → `HomePage`, `/changelog` → `ChangelogPage`, `/resources` → `Resources`) plus a `navItems` array; each page component renders its own `<main>`. Added `HomePage.tsx` (search UI + `useLyricSearch`, moved out of `App`) and `ChangelogPage.tsx` (thin wrapper over `Changelog`); `Resources` now renders its own `<main>`.

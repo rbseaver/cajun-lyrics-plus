@@ -1,6 +1,7 @@
 using CajunLyrics.Lib.Models;
 using CajunLyrics.Lib.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace CajunLyrics.Api.Controllers
 {
@@ -10,6 +11,7 @@ namespace CajunLyrics.Api.Controllers
     {
         [HttpGet]
         [Route("lyric")]
+        [EnableRateLimiting(RateLimitPolicies.Lyric)]
         public async Task<IActionResult> Get([FromQuery] string? artist, [FromQuery] string? title, [FromQuery] List<LyricLanguage>? language, [FromQuery] int? id = null)
         {
             if (id.HasValue ? id.Value <= 0 : string.IsNullOrWhiteSpace(artist) || string.IsNullOrWhiteSpace(title))
@@ -49,6 +51,7 @@ namespace CajunLyrics.Api.Controllers
 
         [HttpGet]
         [Route("search")]
+        [EnableRateLimiting(RateLimitPolicies.Search)]
         public async Task<IActionResult> Search([FromQuery] string? artist, [FromQuery] string? title, [FromQuery] List<LyricLanguage>? language)
         {
             if (string.IsNullOrWhiteSpace(artist) && string.IsNullOrWhiteSpace(title))

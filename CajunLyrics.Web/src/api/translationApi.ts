@@ -1,3 +1,5 @@
+import { apiRequestHeaders } from './apiRequestHeaders';
+
 interface TranslationResponse {
   translation: string;
 }
@@ -5,10 +7,10 @@ interface TranslationResponse {
 export async function translateToEnglish(text: string): Promise<string> {
   const response = await fetch('/api/Translation/translate', {
     method: 'POST',
-    headers: {
+    headers: apiRequestHeaders({
       Accept: 'application/json',
       'Content-Type': 'application/json',
-    },
+    }),
     body: JSON.stringify({ text }),
   });
 

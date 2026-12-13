@@ -23,6 +23,7 @@ public class WhenCallingLyricsEndpoint
     public void OneTimeSetUp()
     {
         client = LocalUpstream.Factory.CreateClient();
+        client.DefaultRequestHeaders.Add("X-Api-Key", LocalUpstream.ApiKey);
     }
 
     [OneTimeTearDown]

@@ -1,4 +1,5 @@
 import type { LyricResult, LyricSearchRequest, LyricSearchResults } from '../types/lyrics';
+import { apiRequestHeaders } from './apiRequestHeaders';
 
 const BASE_URL = '/api/Lyrics';
 
@@ -29,7 +30,7 @@ export async function fetchLyric(request: LyricSearchRequest): Promise<LyricResu
   const params = buildSearchParams(request);
 
   const response = await fetch(`${BASE_URL}/lyric?${params.toString()}`, {
-    headers: { Accept: 'application/json' },
+    headers: apiRequestHeaders({ Accept: 'application/json' }),
   });
 
   if (response.status === 404) {
@@ -52,7 +53,7 @@ export async function fetchLyricSearchResults(
   const params = buildSearchParams(request);
 
   const response = await fetch(`${BASE_URL}/search?${params.toString()}`, {
-    headers: { Accept: 'application/json' },
+    headers: apiRequestHeaders({ Accept: 'application/json' }),
   });
 
   if (response.status === 404) {

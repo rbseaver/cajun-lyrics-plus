@@ -24,6 +24,12 @@ public sealed class LocalUpstream
     /// <summary>Base URL of the stub, trailing slash included.</summary>
     public static string BaseUrl { get; private set; } = null!;
 
+    /// <summary>
+    /// The API key the suite configures via <c>ApiKey:Value</c>; every request
+    /// to <c>/api/*</c> must carry it in the <c>X-Api-Key</c> header.
+    /// </summary>
+    public const string ApiKey = "integration-test-key";
+
     /// <summary>The API under test, configured to call the stub.</summary>
     public static WebApplicationFactory<Program> Factory => factory;
 
@@ -41,7 +47,8 @@ public sealed class LocalUpstream
             builder.ConfigureAppConfiguration((_, configuration) =>
                 configuration.AddInMemoryCollection(new Dictionary<string, string?>
                 {
-                    ["HttpClient:BaseAddress"] = BaseUrl
+                    ["HttpClient:BaseAddress"] = BaseUrl,
+                    ["ApiKey:Value"] = ApiKey
                 })));
     }
 

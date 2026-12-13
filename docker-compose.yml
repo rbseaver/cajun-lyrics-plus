@@ -3,6 +3,9 @@ services:
     build:
       context: .
       dockerfile: CajunLyrics.Api/Dockerfile
+      args:
+        # Baked into the SPA bundle; must match ApiKey__Value below.
+        VITE_API_KEY: ${API_KEY:-}
     image: cajunlyrics-plus:local
     container_name: cajunlyrics-plus
     restart: unless-stopped
@@ -10,5 +13,8 @@ services:
       ASPNETCORE_ENVIRONMENT: Docker
       ASPNETCORE_URLS: http://+:8080
       DEEPL_API_KEY: ${DEEPL_API_KEY:-}
+      # Expected X-Api-Key value for /api/* requests. Empty fails closed:
+      # every API call answers 401 until this is set.
+      ApiKey__Value: ${API_KEY:-}
     ports:
       - "8080:8080"
